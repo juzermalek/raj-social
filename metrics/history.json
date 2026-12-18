@@ -8,7 +8,7 @@
   "schedule_day": null,
   "latest": {
    "views": 1713,
-   "reach": 1462,
+   "reach": 1464,
    "saved": 0,
    "shares": 4,
    "comments": 1,
@@ -127,7 +127,7 @@
    "likes": 5,
    "total_interactions": 5,
    "avg_watch_s": 1.8,
-   "age_h": 1418.8,
+   "age_h": 1418.9,
    "enquiry_comments": 0
   }
  },
@@ -147,7 +147,7 @@
    "likes": 41,
    "total_interactions": 61,
    "avg_watch_s": 6.3,
-   "age_h": 2401.0,
+   "age_h": 2401.1,
    "enquiry_comments": 0
   }
  },
@@ -247,7 +247,7 @@
    "likes": 26,
    "total_interactions": 37,
    "avg_watch_s": 12.6,
-   "age_h": 2977.5,
+   "age_h": 2977.6,
    "enquiry_comments": 0
   }
  },
