@@ -215,10 +215,14 @@ def main():
     print(f"{day}: {e['type']} '{e.get('title')}', caption {len(e['caption'])} chars")
     for f in files + e.get("stories", []):
         u = url(day, f)
-        try:
-            urllib.request.urlopen(urllib.request.Request(u, method="HEAD"), timeout=30)
-        except Exception as ex:
-            sys.exit(f"media not reachable: {u} ({ex})")
+        for attempt in range(6):  # GitHub Pages can briefly return 503 while deploying
+            try:
+                urllib.request.urlopen(urllib.request.Request(u, method="HEAD"), timeout=30)
+                break
+            except Exception as ex:
+                if attempt == 5:
+                    sys.exit(f"media not reachable: {u} ({ex})")
+                time.sleep(20)
     print("  all media reachable")
     if dry:
         print("  dry run: nothing posted"); return
