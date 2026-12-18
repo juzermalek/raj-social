@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>RAJ NON WOVEN · Facebook key</title>
+<style>
+ body{font-family:system-ui,sans-serif;background:#0b0d08;color:#f4f7ea;margin:0;padding:24px;display:flex;justify-content:center}
+ main{max-width:640px;width:100%}
+ h1{color:#b9dd4e;font-size:22px}
+ textarea{width:100%;height:140px;font-size:13px;border-radius:10px;padding:10px;box-sizing:border-box}
+ button{background:#25d366;color:#fff;border:0;border-radius:24px;font-size:18px;padding:12px 28px;margin-top:12px;cursor:pointer}
+ .err{color:#ff8a80}
+ p{line-height:1.5}
+</style>
+</head>
+<body>
+<main>
+ <h1>RAJ NON WOVEN: Facebook key</h1>
+ <div id="out"></div>
+</main>
+<script>
+ // The key arrives after "#" in the address. That part is never sent to any server;
+ // it stays in this browser until you copy it.
+ const h = new URLSearchParams(location.hash.slice(1));
+ const q = new URLSearchParams(location.search);
+ const out = document.getElementById('out');
+ const tok = h.get('access_token');
+ if (tok) {
+   out.innerHTML = '<p>Success. Copy this key and paste it into the chat.</p>' +
+     '<textarea id="t" readonly></textarea><br><button id="b">Copy key</button><p id="m"></p>';
+   document.getElementById('t').value = tok;
+   document.getElementById('b').onclick = async () => {
+     const t = document.getElementById('t'); t.select();
+     try { await navigator.clipboard.writeText(tok); } catch (e) { document.execCommand('copy'); }
+     document.getElementById('m').textContent = 'Copied ✓';
+   };
+   history.replaceState(null, '', location.pathname);
+ } else {
+   const e = h.get('error_description') || q.get('error_description') || q.get('error_reason') || 'No key found.';
+   out.innerHTML = '<p class="err"></p>';
+   out.firstChild.textContent = 'Facebook said: ' + e;
+ }
+</script>
+</body>
+</html>
