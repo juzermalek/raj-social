@@ -1,0 +1,27 @@
+name: Quick reply to Instagram comments
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only show what would be replied"
+        type: boolean
+        default: false
+
+concurrency:
+  group: instagram-autoreply
+  cancel-in-progress: false
+
+jobs:
+  reply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reply to new comments
+        env:
+          PAGE_TOKEN: ${{ secrets.PAGE_TOKEN }}
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then python autoreply.py --dry-run; else python autoreply.py; fi
