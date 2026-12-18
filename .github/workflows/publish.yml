@@ -2,10 +2,15 @@ name: Post to Instagram and Facebook
 
 on:
   schedule:
-    # 12:20 and 12:50 UTC = 5:50 pm and 6:20 pm IST. The second run is a backup;
-    # publish.py skips a day that was already posted.
-    - cron: "20 12 * * *"
-    - cron: "50 12 * * *"
+    # 5:55 pm IST first, then backups until 8:40 pm IST, because GitHub sometimes
+    # delays or drops scheduled runs. publish.py skips steps already done that day.
+    - cron: "25 12 * * *"
+    - cron: "37 12 * * *"
+    - cron: "52 12 * * *"
+    - cron: "13 13 * * *"
+    - cron: "41 13 * * *"
+    - cron: "17 14 * * *"
+    - cron: "10 15 * * *"
   workflow_dispatch:
     inputs:
       date:
