@@ -50,11 +50,13 @@ def url(day, name):
     return f"{SITE}/posts/{day}/{name}"
 
 
-def ig_container(ig, token, params, label, collab, location):
-    """Create an IG container; drop collaborators/location if Meta refuses them."""
+def ig_container(ig, token, params, label, collab, location, tags=None):
+    """Create an IG container; drop collaborators/tags/location if Meta refuses them."""
     extras = {}
     if collab:
-        extras["collaborators"] = json.dumps(collab)
+        extras["collaborators"] = json.dumps(collab[:3])
+    if tags:
+        extras["user_tags"] = json.dumps(tags)
     if location:
         extras["location_id"] = location
     while True:
@@ -63,22 +65,40 @@ def ig_container(ig, token, params, label, collab, location):
         except RuntimeError as e:
             if not extras:
                 raise
-            drop = "collaborators" if "collaborators" in extras else "location_id"
+            drop = next(k for k in ("user_tags", "collaborators", "location_id") if k in extras)
             print(f"  {label}: {drop} refused, retrying without it ({e})")
             extras.pop(drop)
 
 
-def post_instagram(day, e, files, ig, token, loc, res):
+def tag_list(names, image):
+    """Reels take plain usernames; photos need a position, spread across the bottom."""
+    if not image:
+        return [{"username": n} for n in names]
+    n = len(names)
+    return [{"username": u, "x": round((i + 1) / (n + 1), 2), "y": 0.85}
+            for i, u in enumerate(names)]
+
+
+def post_instagram(day, e, files, ig, token, loc, res, tags=()):
     collab = e.get("collaborators", [])
     if e["type"] == "reel":
         p = dict(media_type="REELS", video_url=url(day, files[0]), caption=e["caption"],
                  share_to_feed="true")
         if e.get("cover"):
             p["cover_url"] = url(day, e["cover"])
-        cid = ig_container(ig, token, p, "reel", collab, loc)
+        cid = ig_container(ig, token, p, "reel", collab, loc, tag_list(tags, False) if tags else None)
     else:
-        kids = [call("POST", f"{ig}/media", token, image_url=url(day, f),
-                     is_carousel_item="true")["id"] for f in files]
+        kids = []
+        for i, f in enumerate(files):
+            p = dict(image_url=url(day, f), is_carousel_item="true")
+            if i == 0 and tags:
+                try:
+                    kids.append(call("POST", f"{ig}/media", token, **p,
+                                     user_tags=json.dumps(tag_list(tags, True)))["id"])
+                    continue
+                except RuntimeError as ex:
+                    print(f"  tags refused on slide 1, posting without ({ex})")
+            kids.append(call("POST", f"{ig}/media", token, **p)["id"])
         for k in kids:
             wait_ready(k, token, "slide")
         cid = ig_container(ig, token, dict(media_type="CAROUSEL", children=",".join(kids),
@@ -197,7 +217,8 @@ def main():
     print(f"  page '{pg['name']}', instagram @{ig['username']}")
     loc = settings.get("location_id")
     res = dict(done)
-    steps = [("ig", lambda: post_instagram(day, e, files, ig["id"], token, loc, res)),
+    steps = [("ig", lambda: post_instagram(day, e, files, ig["id"], token, loc, res,
+                                                   settings.get("user_tags", []))),
              ("ig_stories", lambda: post_ig_stories(day, e, ig["id"], token, res)),
              ("fb", lambda: post_facebook(day, e, files, pg["id"], token, loc, res))]
     failed = False

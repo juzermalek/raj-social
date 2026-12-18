@@ -1,7 +1,12 @@
 {
  "settings": {
   "location_name": "Smart City Dahod",
-  "location_id": "1034995194"
+  "location_id": "1034995194",
+  "user_tags": [
+   "ourdahod2.0",
+   "huzaifa_malek",
+   "godhracity.official"
+  ]
  },
  "days": {
   "2026-12-19": {
@@ -15,6 +20,7 @@
     "story2.jpg"
    ],
    "collaborators": [
+    "bohrabusinesscentre",
     "52_mumineen53",
     "ma.classifieds"
    ],
@@ -39,6 +45,7 @@
     "story2.jpg"
    ],
    "collaborators": [
+    "bohrabusinesscentre",
     "52_mumineen53",
     "ma.classifieds"
    ],
@@ -56,6 +63,7 @@
     "story2.jpg"
    ],
    "collaborators": [
+    "bohrabusinesscentre",
     "52_mumineen53",
     "ma.classifieds"
    ],
@@ -82,6 +90,7 @@
     "story2.jpg"
    ],
    "collaborators": [
+    "bohrabusinesscentre",
     "52_mumineen53",
     "ma.classifieds"
    ],
@@ -99,6 +108,7 @@
     "story2.jpg"
    ],
    "collaborators": [
+    "bohrabusinesscentre",
     "52_mumineen53",
     "ma.classifieds"
    ],
@@ -116,6 +126,7 @@
     "story2.jpg"
    ],
    "collaborators": [
+    "bohrabusinesscentre",
     "52_mumineen53",
     "ma.classifieds"
    ],
@@ -140,6 +151,7 @@
     "story2.jpg"
    ],
    "collaborators": [
+    "bohrabusinesscentre",
     "52_mumineen53",
     "ma.classifieds"
    ],
