@@ -141,7 +141,7 @@ def main():
         print(f"{day}: nothing scheduled"); return
     if day in state:
         print(f"{day}: already posted ({state[day].get('media_id')})"); return
-    if not e.get("approved"):
+    if not e.get("approved") and not dry:
         print(f"{day}: not approved yet, skipping"); return
     if not token and not dry:
         sys.exit("IG_TOKEN secret is missing")
