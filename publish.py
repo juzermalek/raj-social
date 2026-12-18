@@ -1,29 +1,33 @@
-"""Publishes today's approved RAJ NON WOVEN post to Instagram.
+"""Publishes today's approved RAJ NON WOVEN post to Instagram + Facebook.
 
-Runs in GitHub Actions at about 6 pm IST. Uses the official Instagram API
-(Instagram Login). Token comes from the IG_TOKEN secret and is never stored
-in this repo. Media is served from this repo's GitHub Pages site.
+Runs in GitHub Actions at about 6 pm IST, using Meta's official Graph API with a
+Facebook Page token (secret PAGE_TOKEN, never stored in this repo). Media is
+served from this repo's GitHub Pages site.
+
+Every day: Instagram feed post (reel or carousel) + Instagram Stories
++ Facebook Page post, with the location tag from schedule.json settings.
 
 Usage: python publish.py [--date YYYY-MM-DD] [--dry-run] [--check]
 """
 import json, os, sys, time, datetime, urllib.request, urllib.parse, urllib.error
 
-API = "https://graph.instagram.com/v23.0"
+VER = "v23.0"
+API = f"https://graph.facebook.com/{VER}"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SITE = os.environ.get("MEDIA_BASE", "https://juzermalek.github.io/raj-social")
 IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
 
 
-def call(method, path, token, **params):
+def call(method, path, token, base=API, headers=None, **params):
     params["access_token"] = token
     data = urllib.parse.urlencode(params).encode()
-    url = f"{API}/{path}"
+    url = f"{base}/{path}"
     if method == "GET":
-        req = urllib.request.Request(url + "?" + data.decode())
+        req = urllib.request.Request(url + "?" + data.decode(), headers=headers or {})
     else:
-        req = urllib.request.Request(url, data=data, method="POST")
+        req = urllib.request.Request(url, data=data, method="POST", headers=headers or {})
     try:
-        with urllib.request.urlopen(req, timeout=120) as r:
+        with urllib.request.urlopen(req, timeout=180) as r:
             return json.load(r)
     except urllib.error.HTTPError as e:
         body = e.read().decode(errors="replace")
@@ -34,7 +38,7 @@ def wait_ready(cid, token, label):
     for _ in range(60):  # up to ~10 minutes
         st = call("GET", cid, token, fields="status_code,status")
         code = st.get("status_code")
-        if code == "FINISHED":
+        if code in ("FINISHED", "PUBLISHED"):
             return
         if code in ("ERROR", "EXPIRED"):
             raise RuntimeError(f"{label} processing failed: {st}")
@@ -46,81 +50,114 @@ def url(day, name):
     return f"{SITE}/posts/{day}/{name}"
 
 
-def create(uid, token, params, label, collab):
-    """Create a container; retry without collaborators if they are refused."""
+def ig_container(ig, token, params, label, collab, location):
+    """Create an IG container; drop collaborators/location if Meta refuses them."""
+    extras = {}
     if collab:
+        extras["collaborators"] = json.dumps(collab)
+    if location:
+        extras["location_id"] = location
+    while True:
         try:
-            return call("POST", f"{uid}/media", token, **params,
-                        collaborators=json.dumps(collab))["id"]
+            return call("POST", f"{ig}/media", token, **params, **extras)["id"]
         except RuntimeError as e:
-            print(f"  collaborators refused for {label}, posting without: {e}")
-    return call("POST", f"{uid}/media", token, **params)["id"]
+            if not extras:
+                raise
+            drop = "collaborators" if "collaborators" in extras else "location_id"
+            print(f"  {label}: {drop} refused, retrying without it ({e})")
+            extras.pop(drop)
 
 
-def publish_entry(day, e, token, dry):
-    caption = e["caption"]
+def post_instagram(day, e, files, ig, token, loc, res):
     collab = e.get("collaborators", [])
-    kind = e["type"]
-    print(f"{day}: {kind}, {len(caption)} chars caption, collab={collab}")
-    files = [e["media"]] if isinstance(e["media"], str) else e["media"]
-    for f in files + e.get("stories", []):
-        u = url(day, f)
-        try:
-            with urllib.request.urlopen(urllib.request.Request(u, method="HEAD"), timeout=30) as r:
-                print(f"  ok {r.status} {u}")
-        except Exception as ex:
-            raise RuntimeError(f"media not reachable: {u} ({ex})")
-    if dry:
-        print("  dry run: nothing posted")
-        return {}
-    me = call("GET", "me", token, fields="user_id,username")
-    uid = me["user_id"]
-    print(f"  account @{me['username']}")
-    result = {}
-    if kind == "reel":
-        p = dict(media_type="REELS", video_url=url(day, files[0]), caption=caption,
+    if e["type"] == "reel":
+        p = dict(media_type="REELS", video_url=url(day, files[0]), caption=e["caption"],
                  share_to_feed="true")
         if e.get("cover"):
             p["cover_url"] = url(day, e["cover"])
-        cid = create(uid, token, p, "reel", collab)
-        wait_ready(cid, token, "reel")
-    elif kind == "carousel":
-        kids = []
-        for f in files:
-            k = call("POST", f"{uid}/media", token, image_url=url(day, f),
-                     is_carousel_item="true")["id"]
-            kids.append(k)
+        cid = ig_container(ig, token, p, "reel", collab, loc)
+    else:
+        kids = [call("POST", f"{ig}/media", token, image_url=url(day, f),
+                     is_carousel_item="true")["id"] for f in files]
         for k in kids:
             wait_ready(k, token, "slide")
-        cid = create(uid, token, dict(media_type="CAROUSEL", children=",".join(kids),
-                                      caption=caption), "carousel", collab)
-        wait_ready(cid, token, "carousel")
-    else:
-        cid = create(uid, token, dict(image_url=url(day, files[0]), caption=caption),
-                     "image", collab)
-        wait_ready(cid, token, "image")
-    media_id = call("POST", f"{uid}/media_publish", token, creation_id=cid)["id"]
-    result["media_id"] = media_id
-    print(f"  published {media_id}")
+        cid = ig_container(ig, token, dict(media_type="CAROUSEL", children=",".join(kids),
+                                           caption=e["caption"]), "carousel", collab, loc)
+    wait_ready(cid, token, "instagram post")
+    mid = call("POST", f"{ig}/media_publish", token, creation_id=cid)["id"]
+    res["ig_media_id"] = mid
+    print(f"  instagram post published {mid}")
     if e.get("comment"):
         try:
-            c = call("POST", f"{media_id}/comments", token, message=e["comment"])
-            result["comment_id"] = c.get("id")
-            print("  comment added (pin it from the app)")
+            res["ig_comment_id"] = call("POST", f"{mid}/comments", token,
+                                        message=e["comment"]).get("id")
+            print("  instagram comment added (pin it from the app)")
         except RuntimeError as ex:
-            print(f"  comment failed: {ex}")
-    result["stories"] = []
+            print(f"  instagram comment failed: {ex}")
+
+
+def post_ig_stories(day, e, ig, token, res):
+    res["ig_stories"] = []
     for s in e.get("stories", []):
         try:
-            sid = call("POST", f"{uid}/media", token, media_type="STORIES",
+            sid = call("POST", f"{ig}/media", token, media_type="STORIES",
                        image_url=url(day, s))["id"]
             wait_ready(sid, token, "story")
-            result["stories"].append(call("POST", f"{uid}/media_publish", token,
+            res["ig_stories"].append(call("POST", f"{ig}/media_publish", token,
                                           creation_id=sid)["id"])
-            print(f"  story {s} published")
+            print(f"  instagram story {s} published")
         except RuntimeError as ex:
-            print(f"  story {s} failed: {ex}")
-    return result
+            print(f"  instagram story {s} failed: {ex}")
+
+
+def post_facebook(day, e, files, page, token, place, res):
+    msg = e.get("fb_caption", e["caption"])
+    if e["type"] == "reel":
+        start = call("POST", f"{page}/video_reels", token, upload_phase="start")
+        vid = start["video_id"]
+        req = urllib.request.Request(
+            f"https://rupload.facebook.com/video-upload/{VER}/{vid}", method="POST",
+            headers={"Authorization": f"OAuth {token}", "file_url": url(day, files[0])})
+        with urllib.request.urlopen(req, timeout=300) as r:
+            json.load(r)
+        p = dict(upload_phase="finish", video_id=vid, video_state="PUBLISHED",
+                 description=msg)
+        if place:
+            p["place"] = place
+        try:
+            call("POST", f"{page}/video_reels", token, **p)
+        except RuntimeError as ex:
+            if not place:
+                raise
+            print(f"  facebook place refused, retrying without it ({ex})")
+            p.pop("place"); call("POST", f"{page}/video_reels", token, **p)
+        res["fb_video_id"] = vid
+        print(f"  facebook reel published {vid}")
+    else:
+        ids = [call("POST", f"{page}/photos", token, url=url(day, f),
+                    published="false")["id"] for f in files]
+        p = {"message": msg}
+        for i, pid in enumerate(ids):
+            p[f"attached_media[{i}]"] = json.dumps({"media_fbid": pid})
+        if place:
+            p["place"] = place
+        try:
+            r = call("POST", f"{page}/feed", token, **p)
+        except RuntimeError as ex:
+            if not place:
+                raise
+            print(f"  facebook place refused, retrying without it ({ex})")
+            p.pop("place"); r = call("POST", f"{page}/feed", token, **p)
+        res["fb_post_id"] = r["id"]
+        print(f"  facebook post published {r['id']}")
+
+
+def accounts(token):
+    pg = call("GET", "me", token, fields="id,name,instagram_business_account{id,username}")
+    ig = (pg.get("instagram_business_account") or {})
+    if not ig:
+        raise RuntimeError("this Facebook Page has no linked Instagram business account")
+    return pg, ig
 
 
 def main():
@@ -128,28 +165,55 @@ def main():
     dry = "--dry-run" in args
     day = args[args.index("--date") + 1] if "--date" in args else \
         datetime.datetime.now(IST).date().isoformat()
-    sched = json.load(open(f"{ROOT}/schedule.json"))
+    cfg = json.load(open(f"{ROOT}/schedule.json"))
+    settings, sched = cfg.get("settings", {}), cfg["days"]
     state_f = f"{ROOT}/posted.json"
     state = json.load(open(state_f)) if os.path.exists(state_f) else {}
-    token = os.environ.get("IG_TOKEN", "")
+    token = os.environ.get("PAGE_TOKEN", "")
     if "--check" in args:
-        me = call("GET", "me", token, fields="user_id,username,account_type")
-        print(f"token works for @{me['username']} ({me.get('account_type')})")
+        pg, ig = accounts(token)
+        print(f"token works: page '{pg['name']}' + instagram @{ig['username']}")
         return
     e = sched.get(day)
     if not e:
         print(f"{day}: nothing scheduled"); return
-    if day in state:
-        print(f"{day}: already posted ({state[day].get('media_id')})"); return
-    if not e.get("approved") and not dry:
+    done = state.get(day, {})
+    if e.get("approved") is not True and not dry:
         print(f"{day}: not approved yet, skipping"); return
-    if not token and not dry:
-        sys.exit("IG_TOKEN secret is missing")
-    res = publish_entry(day, e, token, dry)
-    if not dry:
+    files = [e["media"]] if isinstance(e["media"], str) else e["media"]
+    print(f"{day}: {e['type']} '{e.get('title')}', caption {len(e['caption'])} chars")
+    for f in files + e.get("stories", []):
+        u = url(day, f)
+        try:
+            urllib.request.urlopen(urllib.request.Request(u, method="HEAD"), timeout=30)
+        except Exception as ex:
+            sys.exit(f"media not reachable: {u} ({ex})")
+    print("  all media reachable")
+    if dry:
+        print("  dry run: nothing posted"); return
+    if not token:
+        sys.exit("PAGE_TOKEN secret is missing")
+    pg, ig = accounts(token)
+    print(f"  page '{pg['name']}', instagram @{ig['username']}")
+    loc = settings.get("location_id")
+    res = dict(done)
+    steps = [("ig", lambda: post_instagram(day, e, files, ig["id"], token, loc, res)),
+             ("ig_stories", lambda: post_ig_stories(day, e, ig["id"], token, res)),
+             ("fb", lambda: post_facebook(day, e, files, pg["id"], token, loc, res))]
+    failed = False
+    for name, fn in steps:
+        if res.get(f"{name}_done"):
+            print(f"  {name}: already done"); continue
+        try:
+            fn(); res[f"{name}_done"] = True
+        except Exception as ex:
+            failed = True
+            print(f"  {name} FAILED: {ex}")
         res["at"] = datetime.datetime.now(IST).isoformat(timespec="seconds")
         state[day] = res
         json.dump(state, open(state_f, "w"), indent=1)
+    if failed:
+        sys.exit(1)
 
 
 if __name__ == "__main__":
