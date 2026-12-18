@@ -1,0 +1,27 @@
+name: Reminder for the owner
+
+on:
+  schedule:
+    # Wed 23 Dec, 10:05 am IST (04:35 UTC). Runs once a year on this date; delete after use.
+    - cron: "35 4 23 12 *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Open reminder issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create -R "${{ github.repository }}" \
+            --title "Reminder: send BOPP videos and photos for next week's posts" \
+            --assignee "${{ github.repository_owner }}" \
+            --body "Please send these in the AntiGem chat today so next week's posts (26 Dec to 1 Jan) can be made:
+          - Photos and short clips of BOPP laminated box bags, especially for garment, textile and branded showrooms
+          - Permission to show those showroom names
+          - Any new factory, printing or dispatch clips
+          Then say \"next week\" in the chat."
