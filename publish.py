@@ -50,8 +50,9 @@ def url(day, name):
     return f"{SITE}/posts/{day}/{name}"
 
 
-def ig_container(ig, token, params, label, collab, location, tags=None):
-    """Create an IG container; drop collaborators/tags/location if Meta refuses them."""
+def ig_container(ig, token, params, label, collab, location, tags=None, safe=None):
+    """Create an IG container; drop collaborators/tags/location if Meta refuses them.
+    If the collaborator list is refused, retry first with only the known partners."""
     extras = {}
     if collab:
         extras["collaborators"] = json.dumps(collab[:3])
@@ -65,7 +66,15 @@ def ig_container(ig, token, params, label, collab, location, tags=None):
         except RuntimeError as e:
             if not extras:
                 raise
-            drop = next(k for k in ("user_tags", "collaborators", "location_id") if k in extras)
+            msg = str(e).lower()
+            hint = ("collaborators" if "collab" in msg else "user_tags" if "tag" in msg
+                    else "location_id" if "location" in msg else None)
+            drop = hint if hint in extras else next(
+                k for k in ("collaborators", "user_tags", "location_id") if k in extras)
+            if drop == "collaborators" and safe and json.loads(extras[drop]) != safe:
+                print(f"  {label}: collaborators refused, retrying with partners only ({e})")
+                extras[drop] = json.dumps(safe)
+                continue
             print(f"  {label}: {drop} refused, retrying without it ({e})")
             extras.pop(drop)
 
@@ -81,12 +90,14 @@ def tag_list(names, image):
 
 def post_instagram(day, e, files, ig, token, loc, res, tags=()):
     collab = e.get("collaborators", [])
+    safe = e.get("collaborators_safe")
     if e["type"] == "reel":
         p = dict(media_type="REELS", video_url=url(day, files[0]), caption=e["caption"],
                  share_to_feed="true")
         if e.get("cover"):
             p["cover_url"] = url(day, e["cover"])
-        cid = ig_container(ig, token, p, "reel", collab, loc, tag_list(tags, False) if tags else None)
+        cid = ig_container(ig, token, p, "reel", collab, loc,
+                           tag_list(tags, False) if tags else None, safe)
     else:
         kids = []
         for i, f in enumerate(files):
@@ -102,7 +113,7 @@ def post_instagram(day, e, files, ig, token, loc, res, tags=()):
         for k in kids:
             wait_ready(k, token, "slide")
         cid = ig_container(ig, token, dict(media_type="CAROUSEL", children=",".join(kids),
-                                           caption=e["caption"]), "carousel", collab, loc)
+                                           caption=e["caption"]), "carousel", collab, loc, None, safe)
     wait_ready(cid, token, "instagram post")
     mid = call("POST", f"{ig}/media_publish", token, creation_id=cid)["id"]
     res["ig_media_id"] = mid
