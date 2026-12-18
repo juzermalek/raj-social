@@ -1,0 +1,48 @@
+name: Post to Instagram
+
+on:
+  schedule:
+    # 12:20 and 12:50 UTC = 5:50 pm and 6:20 pm IST. The second run is a backup;
+    # publish.py skips a day that was already posted.
+    - cron: "20 12 * * *"
+    - cron: "50 12 * * *"
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Date to post (YYYY-MM-DD), empty = today in IST"
+        required: false
+      dry_run:
+        description: "Only check, do not post"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instagram-publish
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: |
+          ARGS=""
+          if [ -n "${{ inputs.date }}" ]; then ARGS="--date ${{ inputs.date }}"; fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
+          python publish.py $ARGS
+      - name: Save posted state
+        if: always()
+        run: |
+          if [ -n "$(git status --porcelain posted.json)" ]; then
+            git config user.name "raj-social-bot"
+            git config user.email "actions@users.noreply.github.com"
+            git add posted.json
+            git commit -m "Posted $(date -u +%F)"
+            git push
+          fi
