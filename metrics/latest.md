@@ -1,19 +1,19 @@
-# Daily numbers, Fri 18 Dec 2026, 10:00 PM IST
+# Daily numbers, Sat 19 Dec 2026, 09:07 PM IST
 
-Followers: 820  ·  profile views today: 21  ·  account reach today: 1236
+Followers: 823  ·  profile views today: 23  ·  account reach today: 468
 
-## Last post (36.0 h old): आपकी दुकान का नाम… घर-घर पहुँचेगा! 🛍️
-https://www.instagram.com/reel/DhCUYDHo-sk/
+## Last post (20.7 h old): आपकी दुकान का नाम… घर-घर पहुँचेगा! 🛍️
+https://www.instagram.com/reel/DhGct5SB9Ad/
 
 | Metric | This post | Avg of last reels | Target |
 |---|---|---|---|
-| Views | 1769 | 1002.8 | 1500 |
-| Accounts reached | 1524 | 735.9 |  |
-| Avg watch (s) | 6.3 | 4.2 | 5.0 |
-| Likes | 19 | 14.6 |  |
-| Comments | 1 | 0.4 |  |
+| Views | 421 | 974.0 | 1500 |
+| Accounts reached | 349 | 733.9 |  |
+| Avg watch (s) | 3.2 | 4.3 | 5.0 |
+| Likes | 8 | 14.4 |  |
+| Comments | 1 | 0.5 |  |
 | Enquiry comments | 0 | 0.1 | 1 |
-| Shares | 4 | 2.9 |  |
-| Saves | 0 | 0.9 |  |
+| Shares | 1 | 2.8 |  |
+| Saves | 0 | 0.4 |  |
 
-**Verdict:** no enquiry comments yet
+**Verdict:** views below target, watch time below target (hook not holding), no enquiry comments yet
