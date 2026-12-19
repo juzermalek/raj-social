@@ -11,6 +11,11 @@ on:
     - cron: "41 13 * * *"
     - cron: "17 14 * * *"
     - cron: "10 15 * * *"
+  push:
+    # A 6 pm "kick" commit to this file starts posting right away (pushes are not delayed
+    # the way scheduled runs can be).
+    branches: [main]
+    paths: ["triggers/post-now"]
   workflow_dispatch:
     inputs:
       date:

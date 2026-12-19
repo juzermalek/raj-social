@@ -16,6 +16,7 @@ API = f"https://graph.facebook.com/{VER}"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SITE = os.environ.get("MEDIA_BASE", "https://juzermalek.github.io/raj-social")
 IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+WINDOW = ((17, 25), (21, 30))  # only post between 5:25 pm and 9:30 pm IST
 
 
 def call(method, path, token, base=API, headers=None, **params):
@@ -127,14 +128,14 @@ def post_instagram(day, e, files, ig, token, loc, res, tags=()):
             print(f"  instagram comment failed: {ex}")
 
 
-def post_ig_stories(day, e, ig, token, res):
-    res["ig_stories"] = []
+def post_ig_stories(day, e, ig, token, res, key="ig_stories"):
+    res[key] = []
     for s in e.get("stories", []):
         try:
             sid = call("POST", f"{ig}/media", token, media_type="STORIES",
                        image_url=url(day, s))["id"]
             wait_ready(sid, token, "story")
-            res["ig_stories"].append(call("POST", f"{ig}/media_publish", token,
+            res[key].append(call("POST", f"{ig}/media_publish", token,
                                           creation_id=sid)["id"])
             print(f"  instagram story {s} published")
         except RuntimeError as ex:
@@ -205,6 +206,12 @@ def main():
         pg, ig = accounts(token)
         print(f"token works: page '{pg['name']}' + instagram @{ig['username']}")
         return
+    now = datetime.datetime.now(IST)
+    if "--date" not in args and not dry and not (WINDOW[0] <= (now.hour, now.minute) <= WINDOW[1]):
+        # GitHub can run scheduled jobs hours late; never post outside the evening window
+        print(f"{now:%H:%M} IST is outside the posting window "
+              f"{WINDOW[0][0]}:{WINDOW[0][1]:02d}-{WINDOW[1][0]}:{WINDOW[1][1]:02d}, skipping")
+        return
     e = sched.get(day)
     if not e:
         print(f"{day}: nothing scheduled"); return
@@ -213,7 +220,7 @@ def main():
         print(f"{day}: not approved yet, skipping"); return
     files = [e["media"]] if isinstance(e["media"], str) else e["media"]
     print(f"{day}: {e['type']} '{e.get('title')}', caption {len(e['caption'])} chars")
-    for f in files + e.get("stories", []):
+    for f in files + e.get("stories", []) + e.get("extra_stories", []):
         u = url(day, f)
         for attempt in range(6):  # GitHub Pages can briefly return 503 while deploying
             try:
@@ -236,6 +243,9 @@ def main():
                                                    settings.get("user_tags", []))),
              ("ig_stories", lambda: post_ig_stories(day, e, ig["id"], token, res)),
              ("fb", lambda: post_facebook(day, e, files, pg["id"], token, loc, res))]
+    if e.get("extra_stories"):
+        steps.append(("extra_stories", lambda: post_ig_stories(
+            day, {"stories": e["extra_stories"]}, ig["id"], token, res, key="ig_extra_stories")))
     failed = False
     for name, fn in steps:
         if res.get(f"{name}_done"):
