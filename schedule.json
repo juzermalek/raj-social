@@ -1,11 +1,13 @@
 {
  "settings": {
-  "location_name": "Smart City Dahod",
-  "location_id": "1034995194",
+  "location_name": "RAJ Nonwoven Enterprise (factory, Dahod)",
+  "location_id": "1431708506700131",
   "user_tags": [
    "ourdahod2.0",
-   "huzaifa_malek",
    "godhracity.official"
+  ],
+  "untaggable_private": [
+   "huzaifa_malek"
   ]
  },
  "days": {

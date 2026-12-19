@@ -9,7 +9,7 @@ Every day: Instagram feed post (reel or carousel) + Instagram Stories
 
 Usage: python publish.py [--date YYYY-MM-DD] [--dry-run] [--check]
 """
-import json, os, sys, time, datetime, urllib.request, urllib.parse, urllib.error
+import json, os, re, sys, time, datetime, urllib.request, urllib.parse, urllib.error
 
 VER = "v23.0"
 API = f"https://graph.facebook.com/{VER}"
@@ -67,6 +67,21 @@ def ig_container(ig, token, params, label, collab, location, tags=None, safe=Non
         except RuntimeError as e:
             if not extras:
                 raise
+            bad = re.findall(r"cannot be accessed: ([\w., ]+?)\"", str(e))
+            bad = {u.strip().lower() for part in bad for u in part.split(",") if u.strip()}
+            if bad:
+                print(f"  {label}: removing inaccessible account(s) {sorted(bad)} and retrying")
+                for k in ("collaborators", "user_tags"):
+                    if k in extras:
+                        lst = [x for x in json.loads(extras[k])
+                               if (x if isinstance(x, str) else x.get("username", "")).lower() not in bad]
+                        if lst:
+                            extras[k] = json.dumps(lst)
+                        else:
+                            extras.pop(k)
+                if safe:
+                    safe = [x for x in safe if x.lower() not in bad]
+                continue
             msg = str(e).lower()
             hint = ("collaborators" if "collab" in msg else "user_tags" if "tag" in msg
                     else "location_id" if "location" in msg else None)
