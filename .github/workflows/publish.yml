@@ -63,6 +63,8 @@ jobs:
           echo "go=no" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         if: ${{ steps.wait.outputs.go != 'no' }}
+        with:
+          ref: main   # latest posted.json, not the commit this run was queued on (avoids double posts)
       - name: Publish
         if: ${{ steps.wait.outputs.go != 'no' }}
         env:
@@ -80,5 +82,5 @@ jobs:
             git config user.email "actions@users.noreply.github.com"
             git add posted.json
             git commit -m "Posted $(date -u +%F)"
-            git push
+            git pull --rebase && git push
           fi
