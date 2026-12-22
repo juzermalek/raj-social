@@ -2,6 +2,10 @@ name: Post to Instagram and Facebook
 
 on:
   schedule:
+    # Morning starts: GitHub has been starting scheduled runs 4-9 hours late, so these
+    # start early and WAIT until 5:55 pm IST (see "Wait for posting time" below).
+    - cron: "30 1 * * *"
+    - cron: "30 4 * * *"
     # 5:55 pm IST first, then backups until 8:40 pm IST, because GitHub sometimes
     # delays or drops scheduled runs. publish.py skips steps already done that day.
     - cron: "25 12 * * *"
@@ -28,6 +32,7 @@ on:
 
 permissions:
   contents: write
+  actions: write   # lets a waiting run restart itself (one job can run at most 6 hours)
 
 concurrency:
   group: instagram-publish
@@ -36,9 +41,30 @@ concurrency:
 jobs:
   post:
     runs-on: ubuntu-latest
+    timeout-minutes: 355
     steps:
+      - name: Wait for posting time
+        id: wait
+        if: ${{ !inputs.date }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          today=$(TZ=Asia/Kolkata date +%F)
+          start=$(TZ=Asia/Kolkata date -d "$today 17:55" +%s)
+          left=$(( start - $(date +%s) ))
+          if [ "$left" -le 0 ]; then echo "go=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$left" -le 20400 ]; then
+            echo "waiting $((left/60)) min until 17:55 IST"; sleep "$left"
+            echo "go=yes" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "too early ($((left/60)) min to go): waiting 340 min, then starting a fresh run"
+          sleep 20400
+          gh workflow run publish.yml -R "$GITHUB_REPOSITORY" --ref main
+          echo "go=no" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
+        if: ${{ steps.wait.outputs.go != 'no' }}
       - name: Publish
+        if: ${{ steps.wait.outputs.go != 'no' }}
         env:
           PAGE_TOKEN: ${{ secrets.PAGE_TOKEN }}
         run: |
@@ -47,7 +73,7 @@ jobs:
           if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
           python publish.py $ARGS
       - name: Save posted state
-        if: always()
+        if: ${{ always() && steps.wait.outputs.go != 'no' }}
         run: |
           if [ -n "$(git status --porcelain posted.json)" ]; then
             git config user.name "raj-social-bot"
