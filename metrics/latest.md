@@ -1,19 +1,19 @@
-# Daily numbers, Wed 23 Dec 2026, 11:08 PM IST
+# Daily numbers, Thu 24 Dec 2026, 10:58 PM IST
 
-Followers: 825  ·  profile views today: 18  ·  account reach today: 600
+Followers: 825  ·  profile views today: 21  ·  account reach today: 380
 
-## Last post (29.2 h old): कुछ बड़ा आने वाला है… 👀
-https://www.instagram.com/reel/DhQDGWAotqy/
+## Last post (29.0 h old): आपकी दुकान का नाम, हमारी छपाई 🛍️
+https://www.instagram.com/p/DhSn6e3jYmH/
 
 | Metric | This post | Avg of last reels | Target |
 |---|---|---|---|
-| Views | 609 | 976.6 | 1500 |
-| Accounts reached | 480 | 742.9 |  |
-| Avg watch (s) | 3.2 | 4.4 | 5.0 |
-| Likes | 11 | 15.0 |  |
-| Comments | 1 | 0.6 |  |
+| Views | 402 | 779.9 | 1500 |
+| Accounts reached | 164 | 609.0 |  |
+| Avg watch (s) | – | 4.4 | 5.0 |
+| Likes | 3 | 11.1 |  |
+| Comments | 2 | 0.6 |  |
 | Enquiry comments | 0 | 0.1 | 1 |
-| Shares | 2 | 2.9 |  |
-| Saves | 1 | 0.4 |  |
+| Shares | 1 | 1.6 |  |
+| Saves | 0 | 0.1 |  |
 
-**Verdict:** views below target, watch time below target (hook not holding), no enquiry comments yet
+**Verdict:** views below target, no enquiry comments yet
