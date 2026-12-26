@@ -1,19 +1,19 @@
-# Daily numbers, Fri 25 Dec 2026, 10:55 PM IST
+# Daily numbers, Sat 26 Dec 2026, 10:11 PM IST
 
-Followers: 826  ·  profile views today: 18  ·  account reach today: 731
+Followers: 828  ·  profile views today: 16  ·  account reach today: 1630
 
-## Last post (29.0 h old): शादी में मेहमानों को सादी थैली? 🤔 नाम वाली थैली दीजिए! 💍
-https://www.instagram.com/reel/DhVMpHRK5zv/
+## Last post (28.3 h old): 🎉 बड़ी ख़बर! हमारी वेबसाइट अब लाइव है: rajnonwoven.com
+https://www.instagram.com/reel/DhXxcj6gHcW/
 
 | Metric | This post | Avg of last reels | Target |
 |---|---|---|---|
-| Views | 216 | 787.9 | 1500 |
-| Accounts reached | 175 | 616.9 |  |
-| Avg watch (s) | 5.2 | 4.3 | 5.0 |
-| Likes | 4 | 11.5 |  |
-| Comments | 1 | 0.6 |  |
+| Views | 378 | 857.9 | 1500 |
+| Accounts reached | 298 | 648.2 |  |
+| Avg watch (s) | 3.2 | 4.7 | 5.0 |
+| Likes | 7 | 10.2 |  |
+| Comments | 1 | 0.8 |  |
 | Enquiry comments | 0 | 0.1 | 1 |
-| Shares | 0 | 1.8 |  |
-| Saves | 0 | 0.1 |  |
+| Shares | 1 | 1.5 |  |
+| Saves | 0 | 0.2 |  |
 
-**Verdict:** views below target, no enquiry comments yet
+**Verdict:** views below target, watch time below target (hook not holding), no enquiry comments yet
