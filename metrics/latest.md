@@ -1,19 +1,19 @@
-# Daily numbers, Sun 27 Dec 2026, 10:38 PM IST
+# Daily numbers, Tue 29 Dec 2026, 02:43 AM IST
 
-Followers: 838  ·  profile views today: 73  ·  account reach today: 4514
+Followers: 861  ·  profile views today: 158  ·  account reach today: 5781
 
-## Last post (28.7 h old): मकर संक्रांति, लोहड़ी, पोंगल… त्योहार की भीड़ से पहले, आपकी थैली तैयार? 🪁
-https://www.instagram.com/reel/DhaWPKRIBRs/
+## Last post (8.8 h old): थैली खरीदने से पहले ये ज़रूर जानिए! 📌 सेव कर लीजिए
+https://www.instagram.com/p/Dhff4b6DLcX/
 
 | Metric | This post | Avg of last reels | Target |
 |---|---|---|---|
-| Views | 4003 | 857.4 | 1500 |
-| Accounts reached | 3247 | 685.2 |  |
-| Avg watch (s) | 8.0 | 4.3 | 5.0 |
-| Likes | 37 | 12.2 |  |
-| Comments | 1 | 1.4 |  |
-| Enquiry comments | 0 | 0.2 | 1 |
-| Shares | 8 | 2.5 |  |
-| Saves | 6 | 1.6 |  |
+| Views | 97 | 1581.5 | 1500 |
+| Accounts reached | 41 | 1283.9 |  |
+| Avg watch (s) | – | 5.1 | 5.0 |
+| Likes | 1 | 18.8 |  |
+| Comments | 1 | 1.9 |  |
+| Enquiry comments | 0 | 0.1 | 1 |
+| Shares | 0 | 5.2 |  |
+| Saves | 2 | 3.9 |  |
 
-**Verdict:** no enquiry comments yet
+**Verdict:** views below target, no enquiry comments yet
