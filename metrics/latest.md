@@ -1,19 +1,19 @@
-# Daily numbers, Tue 29 Dec 2026, 02:43 AM IST
+# Daily numbers, Tue 29 Dec 2026, 11:50 PM IST
 
-Followers: 861  ·  profile views today: 158  ·  account reach today: 5781
+Followers: 872  ·  profile views today: 119  ·  account reach today: 3493
 
-## Last post (8.8 h old): थैली खरीदने से पहले ये ज़रूर जानिए! 📌 सेव कर लीजिए
+## Last post (29.9 h old): थैली खरीदने से पहले ये ज़रूर जानिए! 📌 सेव कर लीजिए
 https://www.instagram.com/p/Dhff4b6DLcX/
 
 | Metric | This post | Avg of last reels | Target |
 |---|---|---|---|
-| Views | 97 | 1581.5 | 1500 |
-| Accounts reached | 41 | 1283.9 |  |
-| Avg watch (s) | – | 5.1 | 5.0 |
-| Likes | 1 | 18.8 |  |
-| Comments | 1 | 1.9 |  |
-| Enquiry comments | 0 | 0.1 | 1 |
-| Shares | 0 | 5.2 |  |
-| Saves | 2 | 3.9 |  |
+| Views | 154 | 1672.4 | 1500 |
+| Accounts reached | 69 | 1360.9 |  |
+| Avg watch (s) | – | 5.6 | 5.0 |
+| Likes | 3 | 21.2 |  |
+| Comments | 1 | 2.2 |  |
+| Enquiry comments | 0 | 0.2 | 1 |
+| Shares | 0 | 6.2 |  |
+| Saves | 3 | 4.4 |  |
 
 **Verdict:** views below target, no enquiry comments yet
