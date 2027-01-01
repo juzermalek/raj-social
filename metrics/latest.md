@@ -1,19 +1,19 @@
-# Daily numbers, Thu 31 Dec 2026, 11:47 PM IST
+# Daily numbers, Sat 02 Jan 2027, 12:05 AM IST
 
-Followers: 888  ·  profile views today: 44  ·  account reach today: 1059
+Followers: 917  ·  profile views today: 134  ·  account reach today: 5546
 
-## Last post (29.9 h old): शोरूम का बैग = आपकी पहचान 🛍️ आपके शोरूम के लिए कौन-सा BOPP बैग? 📌 सेव कर लीजिए
-https://www.instagram.com/p/DhkpeEhG5tQ/
+## Last post (6.2 h old): देखिए, ऐसे बनती है आपकी दुकान की थैली 👇
+https://www.instagram.com/reel/DhpzAsOS-rn/
 
 | Metric | This post | Avg of last reels | Target |
 |---|---|---|---|
-| Views | 123 | 1657.1 | 1500 |
-| Accounts reached | 51 | 1329.1 |  |
-| Avg watch (s) | – | 5.5 | 5.0 |
-| Likes | 4 | 22.0 |  |
-| Comments | 1 | 2.5 |  |
-| Enquiry comments | 0 | 0.4 | 1 |
-| Shares | 0 | 6.2 |  |
-| Saves | 0 | 4.8 |  |
+| Views | 3330 | 1697.4 | 1500 |
+| Accounts reached | 2552 | 1356.4 |  |
+| Avg watch (s) | 7.9 | 5.4 | 5.0 |
+| Likes | 60 | 22.4 |  |
+| Comments | 4 | 2.5 |  |
+| Enquiry comments | 1 | 0.4 | 1 |
+| Shares | 19 | 6.2 |  |
+| Saves | 22 | 4.8 |  |
 
-**Verdict:** views below target, no enquiry comments yet
+**Verdict:** on target 👍
