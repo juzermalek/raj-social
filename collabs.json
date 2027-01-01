@@ -1,0 +1,30 @@
+{
+  "_note": "Collab rotation for RAJ posts (updated 2027-01-01 from Instagram invite history). Use max 3 per post: 2 'proven' + 1 'test'. collaborators_safe = the 2 proven ones. Never use 'dropped'.",
+  "proven_free": {
+    "ma.classifieds": "5.1k followers, accepted 30/30",
+    "52_mumineen53": "21.8k, accepted 27/29",
+    "al.aqeeq_5253": "57.6k, accepted 1/1",
+    "raj_marketing11_": "36.3k, accepted 1/1",
+    "jagrutdahod": "46.2k, accepted 2/3"
+  },
+  "test": {
+    "mumineen_world": "40.7k, bio: promotes business",
+    "mumineen_ads": "32.8k, bio: business ads (Dawoodi Bohra)",
+    "mumineennews": "27.9k",
+    "apnudahod": "55.9k, Dahod news",
+    "godhracity.official": "92.4k, Godhra news (already in user_tags)"
+  },
+  "dropped": {
+    "hello_dahod_": "user 2027-01-01: no longer free (paid)",
+    "bohrabusinesscentre": "never accepted (0/30 pending)",
+    "our_dahod": "1/5 accepted, not a business account",
+    "dhddahod": "never accepted"
+  },
+  "rotation": [
+    ["ma.classifieds", "52_mumineen53", "mumineen_world"],
+    ["al.aqeeq_5253", "raj_marketing11_", "mumineen_ads"],
+    ["jagrutdahod", "ma.classifieds", "apnudahod"],
+    ["52_mumineen53", "al.aqeeq_5253", "mumineennews"],
+    ["raj_marketing11_", "jagrutdahod", "godhracity.official"]
+  ]
+}
